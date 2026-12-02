@@ -9,7 +9,7 @@ class SeedTypeSeeder extends Seeder
 {
     public function run(): void
     {
-        SeedType::insert([
+        $seedTypes = [
             [
                 'name' => 'Roble',
                 'cares_per_level' => 5,
@@ -25,6 +25,13 @@ class SeedTypeSeeder extends Seeder
                 'cares_per_level' => 3,
                 'harvest_reward' => 40,
             ],
-        ]);
+        ];
+
+        foreach ($seedTypes as $seedType) {
+            SeedType::updateOrCreate(
+                ['name' => $seedType['name']],
+                $seedType
+            );
+        }
     }
 }

@@ -9,7 +9,7 @@ class ItemSeeder extends Seeder
 {
     public function run(): void
     {
-        Item::insert([
+        $items = [
             [
                 'name' => 'Fertilizante',
                 'price' => 20,
@@ -28,6 +28,13 @@ class ItemSeeder extends Seeder
                 'effect_type' => 'protection',
                 'duration_minutes' => 1440,
             ],
-        ]);
+        ];
+
+        foreach ($items as $item) {
+            Item::updateOrCreate(
+                ['name' => $item['name']],
+                $item
+            );
+        }
     }
 }

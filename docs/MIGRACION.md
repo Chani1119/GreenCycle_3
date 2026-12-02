@@ -215,3 +215,37 @@ Resultado:
 - 0 pruebas fallidas.
 
 **Estado del quinto bloque:** completado y validado.
+
+## 8. Sexto bloque: preparación para despliegue
+
+Se revisó y preparó la configuración del backend para su despliegue en Render con PostgreSQL en Neon.
+
+### Configuración verificada
+
+- PostgreSQL está configurado como conexión disponible en Laravel.
+- `DB_URL` permite configurar la conexión mediante una variable de entorno.
+- `DB_SSLMODE=require` permite exigir conexión SSL.
+- Docker instala la extensión `pdo_pgsql`.
+- FrankenPHP y Caddy están configurados para ejecutar Laravel en Render.
+- El script de inicio ejecuta las migraciones con `php artisan migrate --force`.
+- La migración de usuarios incluye la tabla `sessions`.
+- Las migraciones existentes incluyen las tablas de caché y trabajos.
+
+### Ajustes realizados
+
+- Se cambió el nombre del servicio de Render a `greencycle-api`.
+- Se actualizó el nombre de la aplicación a `GreenCycle`.
+- Se eliminó la creación automática del usuario de prueba del seeder principal.
+- Los seeders de tipos de semillas y artículos utilizan `updateOrCreate` para evitar duplicados al ejecutarse nuevamente.
+- Se aplicaron las correcciones de formato detectadas por Laravel Pint.
+
+### Validación
+
+Se ejecutaron nuevamente las pruebas automatizadas:
+
+- 38 pruebas aprobadas.
+- 159 aserciones.
+- 0 pruebas fallidas.
+- Laravel Pint: 66 archivos aprobados.
+
+**Estado del sexto bloque:** configuración local revisada y validada. Pendiente conectar Neon y desplegar en Render.
