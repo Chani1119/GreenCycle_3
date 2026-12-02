@@ -346,3 +346,23 @@ demostración del backend al profesor.
 correctamente las operaciones de autenticación, consulta, cuidado y cosecha
 en producción. Los árboles de prueba de otros usuarios no fueron modificados.
 
+
+## 12. Limpieza y preparación de la cuenta demo
+
+Se eliminaron las cuentas de prueba anteriores y sus registros asociados en Neon, conservando las tablas, los tipos de semillas y los artículos de la tienda.
+
+Se creó una única cuenta demo:
+- Usuario: Usuario Demo (ID 4).
+- Correo: greencycle.demo@gmail.com.
+- Saldo inicial: 100 monedas.
+- Árbol Roble Demo (ID 6): ACTIVE, nivel 0.
+- Árbol Cerezo Maduro Demo (ID 7): MATURE, nivel 10.
+
+**Verificaciones realizadas:**
+- Existe una sola cuenta de usuario.
+- La cuenta tiene 100 monedas.
+- Los dos árboles pertenecen a la cuenta demo.
+- Se conservan los 3 tipos de semillas.
+- Se conservan los 3 artículos de la tienda.
+
+La contraseña de la cuenta demo se generó de forma aleatoria y se guardó fuera del repositorio.
