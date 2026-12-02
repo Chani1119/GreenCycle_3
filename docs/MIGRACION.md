@@ -1,18 +1,20 @@
 ﻿# Registro de migración - GreenCycle
 
-## Información general
+# Información general
 
 - **Proyecto:** GreenCycle
+- **Repositorio original:** GreenCycle
 - **Nuevo repositorio:** GreenCycle_3
-- **Fecha de inicio de la migración:** 2 de diciembre de 2026
+- **Fecha de migración:** 2 de diciembre de 2026
 - **Framework:** Laravel 13
 - **Autenticación:** Laravel Sanctum 4.3.3
+- **Repositorio:** https://github.com/Chani1119/GreenCycle_3
 
-## 1. Preparación del nuevo repositorio
+# 1. Preparación del nuevo repositorio
 
-Se creó el repositorio GreenCycle_3 a partir del template oficial del curso.
+Se creó GreenCycle_3 a partir del template oficial del curso.
 
-Se conservaron los archivos de infraestructura del template, incluyendo:
+Se conservaron los archivos de infraestructura del template:
 
 - Dockerfile
 - Caddyfile
@@ -21,18 +23,17 @@ Se conservaron los archivos de infraestructura del template, incluyendo:
 - .github/workflows/ci.yml
 - .env.example
 
-Se instaló Laravel Sanctum y se actualizaron las dependencias de Composer.
+Se instaló Laravel Sanctum y se preparó la configuración local de Laravel.
 
-Se ejecutó `composer audit` y el resultado fue:
-- No security vulnerability advisories found.
+También se conservaron las configuraciones de Docker, FrankenPHP, Caddy y Render para facilitar el despliegue.
 
-También se creó el archivo `.env` local y se generó correctamente la clave de aplicación.
+**Validaciones:**
+- Se generó correctamente la clave de aplicación local.
+- Se ejecutaron las pruebas iniciales del template: 2 aprobadas y 3 aserciones.
+- `composer validate --strict` finalizó correctamente, con una advertencia sobre la versión exacta de Sanctum.
+- `composer audit` identificó 25 avisos de seguridad en 8 paquetes. Se revisaron, pero no se actualizaron las dependencias como parte de esta migración.
 
-Las pruebas iniciales del template finalizaron correctamente:
-- 2 pruebas aprobadas.
-- 3 aserciones.
-
-## 2. Primer bloque: migración de modelos
+# 2. Migración de modelos y relaciones
 
 Se incorporaron los ocho modelos del backend original a `app/Models`:
 
@@ -47,152 +48,128 @@ Se incorporaron los ocho modelos del backend original a `app/Models`:
 | Item | Artículos y efectos de la tienda |
 | Purchase | Registro de compras |
 
-### Relaciones principales
+# Relaciones principales
 
 - User tiene muchos Tree, Purchase e Inventory.
 - SeedType tiene muchos Tree.
-- Tree pertenece a User y SeedType.
-- Tree tiene muchos ActiveEffect.
+- Tree pertenece a User y SeedType, y tiene muchos ActiveEffect.
 - ActiveEffect pertenece a Tree e Item.
 - IdempotencyKey pertenece a User.
 - Inventory pertenece a User e Item.
 - Item tiene muchos Inventory, Purchase y ActiveEffect.
 - Purchase pertenece a User e Item.
 
-### Decisiones técnicas
+# Decisiones técnicas
 
 - Se conservaron los atributos modernos `#[Fillable]` y `#[Hidden]` del modelo User del template.
 - Se incorporó `HasApiTokens` para utilizar Laravel Sanctum.
-- Se mantuvo `coins` como atributo convertido a entero, sin agregarlo a la asignación masiva.
-- Se conservaron las relaciones Eloquent del backend original.
-- Se mantuvieron las conversiones de tipos numéricos, booleanos y fechas mediante `casts()`.
-- No se reemplazaron archivos de infraestructura del template.
+- Se mantuvo `coins` como atributo entero, sin incluirlo en la asignación masiva.
+- Se conservaron las relaciones Eloquent y las conversiones de tipos mediante `casts()`.
 
-## 3. Estado del bloque
+**Resultado:** ocho modelos incorporados y sus relaciones verificadas.
 
-**Estado:** archivos incorporados y presencia verificada.
+# 3. Migración de base de datos
 
-**Archivos migrados:** 8 modelos.
+Se conservaron las tres migraciones originales del template y se incorporaron diez migraciones del backend anterior.
 
-**Pendiente de validación:**
-- Revisar las migraciones de base de datos.
-- Comprobar las relaciones con las tablas correspondientes.
-- Ejecutar pruebas de integración después de incorporar el resto del backend.
+# Tablas y modificaciones
 
-Este registro se actualizará después de cada bloque significativo de migración.
-
-## 4. Segundo bloque: migración de base de datos
-
-Se incorporaron las diez migraciones adicionales del backend original, conservando las tres migraciones del template.
-
-### Tablas y modificaciones incorporadas
-
-- `personal_access_tokens`: tokens de autenticación de Sanctum.
+- `users`: usuarios y autenticación.
+- `cache` y `jobs`: almacenamiento de caché y trabajos del template.
+- `personal_access_tokens`: autenticación de Sanctum.
 - `seed_types`: tipos de semillas y recompensas.
-- `trees`: árboles y sus relaciones con usuarios y semillas.
+- `trees`: árboles y sus relaciones.
 - `update_trees_table_sprint_2`: campos de último cuidado y cosecha.
-- `add_coins_to_users_table`: saldo de monedas de cada usuario.
-- `items`: artículos disponibles en la tienda.
+- `add_coins_to_users_table`: saldo de monedas.
+- `items`: artículos de la tienda.
 - `inventories`: artículos y cantidades por usuario.
 - `purchases`: historial de compras.
 - `active_effects`: efectos aplicados a los árboles.
 - `idempotency_keys`: control de solicitudes repetidas.
 
-### Decisiones técnicas
+# Decisiones técnicas
 
-- Se conservaron las migraciones originales de `users`, `cache` y `jobs` del template.
-- Se mantuvo el orden cronológico de las migraciones.
-- Se conservaron las claves foráneas y sus reglas de eliminación.
-- Se mantuvieron las restricciones únicas de inventario e idempotencia.
-- No se modificó la estructura original de las migraciones.
+- Se conservaron las migraciones originales del template.
+- Se mantuvo el orden cronológico de ejecución.
+- Se conservaron las claves foráneas, restricciones únicas y reglas de eliminación.
 
-### Estado del bloque
-
-**Estado:** 13 migraciones presentes y ordenadas.
-
-**Pendiente de validación:**
-- Ejecutar las migraciones en SQLite.
-- Comprobar la creación de todas las tablas.
-- Verificar que las claves foráneas se resuelvan correctamente.
-
-### Resultado de validación
+# Validación
 
 Se ejecutó `php artisan migrate:fresh` utilizando SQLite en memoria.
 
-**Resultado:** las 13 migraciones finalizaron correctamente, sin errores.
+**Resultado:** las 13 migraciones finalizaron correctamente. Se verificó la creación de las tablas, las relaciones y las restricciones sin necesidad de modificar las migraciones originales.
 
-Se confirmó que:
-- Las tablas se crean en el orden esperado.
-- Las claves foráneas y restricciones definidas no impiden la ejecución.
-- La migración de Sanctum funciona correctamente.
-- No fue necesario modificar las migraciones originales.
+# 4. Migración de la API y lógica de aplicación
 
-**Estado del segundo bloque:** completado y validado en SQLite.
+Se incorporaron los componentes del backend original.
 
-## 5. Tercer bloque: migración de la API y lógica de aplicación
+# Controladores
 
-Se incorporaron los componentes de la API del backend original:
-
-### Controladores
 - AuthController: registro, inicio y cierre de sesión.
 - TreeController: consulta, creación, actualización, cuidado y cosecha de árboles.
 - ShopController: consulta de artículos, compras e inventario.
-- ItemController: aplicación de artículos sobre los árboles e idempotencia.
+- ItemController: aplicación de artículos e idempotencia.
 
-### Validaciones y respuestas
+# Validaciones y respuestas
+
 - LoginRequest y RegisterRequest.
 - StoreTreeRequest y UpdateTreeRequest.
 - UserResource y TreeResource.
 
-### Autorización
-- Se incorporó TreePolicy para controlar el acceso a los árboles.
-- Se conserva la restricción de que cada usuario solo pueda consultar y modificar sus propios árboles.
-- Se aprovecha el descubrimiento automático de políticas de Laravel.
+# Autorización
 
-### Rutas y configuración
-- Se incorporó routes/api.php.
-- Se habilitó la carga de rutas API en bootstrap/app.php.
-- Se conservaron las configuraciones del template para Render, proxies, errores JSON y ruta de salud /up.
-- Se configuró la ejecución de trees:decay cada minuto.
+Se incorporó TreePolicy para controlar el acceso a los árboles y garantizar que cada usuario solo pueda consultar y modificar los propios.
 
-### Deterioro automático
-Se incorporó el comando DecayTrees, que reduce la salud de los árboles activos en 20 puntos por minuto, respeta los efectos de protección y marca como DEAD los árboles cuya salud llega a cero.
+También se incorporó el trait `AuthorizesRequests` al controlador base para permitir el funcionamiento de las autorizaciones utilizadas por TreeController.
 
-### Validaciones realizadas
-- La sintaxis de bootstrap/app.php fue comprobada con php -l.
-- php artisan route:list reconoció correctamente las rutas.
-- Se verificó la conservación de la ruta principal del template y de la ruta de salud /up.
+# Rutas y configuración
 
-**Estado del tercer bloque:** archivos incorporados y rutas reconocidas. Pendiente de pruebas funcionales de la API y del scheduler.
+- Se incorporó `routes/api.php`.
+- Se habilitó la carga de rutas API en `bootstrap/app.php`.
+- Se conservaron las configuraciones del template para Render, proxies, respuestas JSON y la ruta de salud `/up`.
 
-## 6. Cuarto bloque: fábricas y seeders
+# Deterioro automático
+
+Se incorporó el comando `DecayTrees`, que reduce la salud de los árboles activos en 20 puntos por minuto, respeta los efectos de protección y marca como DEAD los árboles cuya salud llega a cero.
+
+También se registró `trees:decay` en el programador de tareas de Laravel, con frecuencia de un minuto.
+
+# Corrección al plantar árboles
+
+Se detectó que la respuesta inmediata al plantar un árbol devolvía valores `null` en algunos atributos, aunque la base de datos almacenaba correctamente sus valores predeterminados.
+
+Se corrigió mediante `$tree->refresh()->load('seedType')`, para que TreeResource recibiera los valores persistidos.
+
+**Resultado:** controladores, validaciones, recursos, políticas y rutas incorporados. La corrección de la respuesta al plantar árboles fue aplicada y comprobada.
+
+# 5. Fábricas y seeders
 
 Se migraron las fábricas:
+
 - SeedTypeFactory.
 - TreeFactory.
-- Se conservó UserFactory del template, que ya incluía el campo coins.
+- Se conservó UserFactory del template, que incluye el campo coins.
 
-Se incorporaron los seeders:
+Se incorporaron los siguientes seeders:
+
 - SeedTypeSeeder: registra Roble, Cerezo y Pino.
 - ItemSeeder: registra Fertilizante, Agua especial y Protector solar.
-- DatabaseSeeder: crea el usuario de prueba test@example.com y ejecuta los dos seeders anteriores.
+- DatabaseSeeder: ejecuta los seeders anteriores.
 
-### Validaciones realizadas
+Se eliminó la creación automática del usuario de prueba del seeder principal.
+
+Los seeders de semillas y artículos utilizan `updateOrCreate()` para evitar registros duplicados al ejecutarse nuevamente.
+
+# Validación
 
 Se ejecutó `php artisan migrate:fresh --seed` utilizando SQLite en memoria.
 
-Resultado:
-- Las 13 migraciones finalizaron correctamente.
-- SeedTypeSeeder se ejecutó correctamente.
-- ItemSeeder se ejecutó correctamente.
-- No se modificó ninguna base de datos persistente.
-- Se eliminaron las variables temporales de entorno utilizadas para la prueba.
+**Resultado:** las 13 migraciones y los seeders finalizaron correctamente, sin modificar bases de datos persistentes.
 
-**Estado del cuarto bloque:** completado y validado con SQLite.
+# 6. Pruebas automatizadas y calidad del código
 
-## 7. Quinto bloque: pruebas automatizadas
+Se incorporaron las pruebas:
 
-Se migraron las pruebas de funcionalidades:
 - ItemUseTest.
 - ShopTest.
 - TreeCareTest.
@@ -200,169 +177,109 @@ Se migraron las pruebas de funcionalidades:
 - TreeHarvestTest.
 
 Se conservaron las pruebas del template:
+
 - ExampleTest.
 - HomePageTest.
 
-Durante la primera ejecución se detectó que el controlador base del template no incluía el trait AuthorizesRequests. Se incorporó para recuperar el funcionamiento de las autorizaciones utilizadas por TreeController.
+# Validación final
 
-### Validación
+| Verificación | Resultado |
+|---|---|
+| `php artisan test` | 38 pruebas aprobadas |
+| Aserciones | 159 |
+| Pruebas fallidas | 0 |
+| `vendor/bin/pint --test` | 66 archivos aprobados |
 
-Se ejecutó `php artisan test`.
+**Resultado:** las pruebas automatizadas y la revisión de formato finalizaron correctamente.
 
-Resultado:
-- 38 pruebas aprobadas.
-- 159 aserciones.
-- 0 pruebas fallidas.
+# 7. Despliegue y conexión con Neon
 
-**Estado del quinto bloque:** completado y validado.
+Se configuró el backend para ejecutarse en Render utilizando PostgreSQL alojado en Neon.
 
-## 8. Sexto bloque: preparación para despliegue
+# Configuración
 
-Se revisó y preparó la configuración del backend para su despliegue en Render con PostgreSQL en Neon.
+- Servicio de Render: `greencycle-api`.
+- Aplicación: GreenCycle.
+- Base de datos: PostgreSQL en Neon.
+- Conexión mediante la variable de entorno `DB_URL`.
+- Configuración SSL mediante `DB_SSLMODE=require`.
+- Extensión `pdo_pgsql` instalada en Docker.
+- FrankenPHP y Caddy configurados para ejecutar Laravel.
 
-### Configuración verificada
+El script `scripts/render-start.sh` ejecuta las tareas de preparación, las migraciones con `php artisan migrate --force` y el inicio del servidor.
 
-- PostgreSQL está configurado como conexión disponible en Laravel.
-- `DB_URL` permite configurar la conexión mediante una variable de entorno.
-- `DB_SSLMODE=require` permite exigir conexión SSL.
-- Docker instala la extensión `pdo_pgsql`.
-- FrankenPHP y Caddy están configurados para ejecutar Laravel en Render.
-- El script de inicio ejecuta las migraciones con `php artisan migrate --force`.
-- La migración de usuarios incluye la tabla `sessions`.
-- Las migraciones existentes incluyen las tablas de caché y trabajos.
+# Validación en producción
 
-### Ajustes realizados
+- Las 13 migraciones finalizaron correctamente en Neon.
+- Se ejecutaron los seeders de tipos de semillas y artículos.
+- El endpoint `/up` respondió correctamente.
+- El backend quedó conectado a la base de datos de producción.
 
-- Se cambió el nombre del servicio de Render a `greencycle-api`.
-- Se actualizó el nombre de la aplicación a `GreenCycle`.
-- Se eliminó la creación automática del usuario de prueba del seeder principal.
-- Los seeders de tipos de semillas y artículos utilizan `updateOrCreate` para evitar duplicados al ejecutarse nuevamente.
-- Se aplicaron las correcciones de formato detectadas por Laravel Pint.
+**Resultado:** backend desplegado en Render y conectado a Neon.
 
-### Validación
+# 8. Verificaciones funcionales y programador de tareas
 
-Se ejecutaron nuevamente las pruebas automatizadas:
+# Pruebas de la API en producción
 
-- 38 pruebas aprobadas.
-- 159 aserciones.
-- 0 pruebas fallidas.
-- Laravel Pint: 66 archivos aprobados.
+Se realizaron pruebas mediante Postman para comprobar:
 
-**Estado del sexto bloque:** configuración local revisada y validada. Pendiente conectar Neon y desplegar en Render.
-
-## 9. Séptimo bloque: conexión y carga inicial en Neon
-
-Se creó el proyecto PostgreSQL en Neon y se conectó al backend desplegado en Render mediante la variable `DB_URL`.
-
-**Resultado de las migraciones:**
-- Las 13 migraciones finalizaron correctamente en producción.
-- Se crearon las tablas y relaciones de la base de datos.
-- La aplicación respondió correctamente en el endpoint `/up`.
-
-**Carga de datos iniciales:**
-- Se ejecutó `php artisan db:seed --force` desde el proyecto local, conectado directamente a Neon.
-- `SeedTypeSeeder`: ejecutado correctamente (Roble, Cerezo y Pino).
-- `ItemSeeder`: ejecutado correctamente (Fertilizante, Agua especial y Protector solar).
-- Los seeders utilizan `updateOrCreate()` para evitar duplicados.
-
-**Resultado:** backend desplegado y conectado a Neon, migraciones y seeders ejecutados correctamente.
-
-## 10. Corrección de respuesta al plantar árboles y pruebas
-
-Se identificó que la respuesta inmediata al plantar un árbol devolvía valores `null` en los atributos `level`, `health`, `progress` y `status`, aunque la base de datos almacenaba correctamente sus valores predeterminados.
-
-**Corrección:** se actualizó el modelo después de guardarlo mediante `$tree->refresh()->load('seedType')`, para que `TreeResource` recibiera los valores persistidos.
-
-**Verificaciones locales:**
-- `php artisan test`: 38 pruebas aprobadas, 159 aserciones.
-- `vendor/bin/pint --test`: 66 archivos aprobados.
-
-**Pruebas realizadas en Render:**
 - Registro, inicio y cierre de sesión.
-- Consulta de tienda e inventario.
+- Consulta de artículos e inventario.
 - Creación y consulta de árboles.
-- Cuidado de árboles y validación del período de enfriamiento.
+- Cuidado de árboles y período de enfriamiento.
 - Actualización de árboles.
-- Validación de compras y saldo insuficiente.
+- Compras y validación de saldo insuficiente.
 - Restricción de uso de artículos sin inventario.
+- Aplicación de fertilizante, agua especial y protector solar.
 - Restricción de cosecha de árboles inmaduros.
+- Cosecha de árboles maduros y entrega de recompensas.
+- Restricción de acceso a árboles pertenecientes a otros usuarios.
 
 Las respuestas observadas fueron coherentes con las reglas del backend.
 
-**Pendiente:** verificar en producción la corrección de la respuesta al plantar un árbol y preparar datos de demostración para compras, uso de artículos y cosecha.
+# Programador de tareas
 
-## 11. Verificación del programador de tareas
+Se comprobó el registro de `trees:decay` mediante `php artisan schedule:list`.
 
-Se verificó el registro de las tareas programadas mediante `php artisan schedule:list`.
+- El comando aparece registrado correctamente.
+- Su frecuencia es de un minuto.
+- La configuración está en `bootstrap/app.php`, mediante `everyMinute()`.
 
-**Resultado:**
-- El comando `trees:decay` aparece registrado correctamente.
-- Su frecuencia está configurada para ejecutarse cada minuto.
-- La configuración se encuentra en `bootstrap/app.php`, mediante `everyMinute()`.
+Durante la comprobación local se utilizó temporalmente `CACHE_STORE=file`, debido a que la configuración local utiliza caché en base de datos y no había un servidor PostgreSQL local disponible.
 
-Durante la comprobación local fue necesario establecer temporalmente
-`CACHE_STORE=file`, debido a que la configuración local utiliza el
-almacenamiento de caché en base de datos y no hay un servidor PostgreSQL
-local disponible.
+**Estado en Render:** la tarea está registrada en Laravel, pero no existe un proceso externo configurado para invocar automáticamente el programador en producción. Su ejecución automática queda pendiente de configurar, considerando las limitaciones del servicio gratuito de Render.
 
-**Estado en Render:**
-- La tarea está registrada en Laravel.
-- Todavía no se ha configurado un proceso externo que invoque el programador
-  automáticamente en producción.
-- La ejecución automática queda pendiente de definir, considerando las
-  limitaciones del servicio gratuito de Render.
+No se ejecutó manualmente `trees:decay` en producción para evitar alterar la salud de los árboles de demostración.
 
-No se ejecutó manualmente `trees:decay` en producción para evitar modificar
-la salud de los árboles existentes en Neon.
+# 9. Limpieza y preparación de la cuenta demo
 
-## 12. Cuenta de demostración y pruebas funcionales
+Después de completar las pruebas funcionales, se eliminaron las cuentas anteriores y sus registros asociados en Neon para dejar una base de datos de demostración limpia.
 
-Se creó directamente en Neon una cuenta independiente para facilitar la
-demostración del backend al profesor.
+Se conservaron las tablas, los tipos de semillas y los artículos de la tienda.
 
-**Cuenta de demostración:**
-- Nombre: Usuario Demo.
-- Correo: greencycle.demo@gmail.com.
-- ID de usuario: 3.
-- Saldo inicial: 100 monedas.
-- Inventario inicial: vacío.
-- Contraseña: configurada por la responsable del proyecto y no incluida
-  en este documento.
+# Cuenta actual
 
-**Árboles creados:**
-- ID 4 – Roble Demo: nivel 0, salud 100, progreso 0 y estado ACTIVE.
-- ID 5 – Cerezo Maduro Demo: nivel 10, salud 100, progreso 0 y estado MATURE.
+- **Nombre:** Usuario Demo.
+- **ID:** 4.
+- **Correo:** greencycle.demo@gmail.com.
+- **Saldo:** 100 monedas.
+- **Inventario:** vacío.
+- **Contraseña:** generada aleatoriamente y guardada fuera del repositorio.
 
-**Pruebas realizadas en producción:**
-- Inicio de sesión: correcto.
-- Consulta de árboles: devuelve los dos árboles de la cuenta.
-- Consulta de inventario: devuelve una colección vacía.
-- Cuidado del Roble Demo: correcto; el progreso aumentó de 0 a 1.
-- Cosecha del Cerezo Maduro Demo: correcta; entregó 70 monedas.
-- Saldo después de la cosecha: 170 monedas.
-- Estado del Cerezo después de la cosecha: HARVESTED.
+# Árboles de demostración
 
-**Resultado:** la cuenta de demostración quedó creada y se verificaron
-correctamente las operaciones de autenticación, consulta, cuidado y cosecha
-en producción. Los árboles de prueba de otros usuarios no fueron modificados.
+| Árbol | ID | Nivel | Salud | Progreso | Estado |
+|---|---:|---:|---:|---:|---|
+| Roble Demo | 6 | 0 | 100 | 0 | ACTIVE |
+| Cerezo Maduro Demo | 7 | 10 | 100 | 0 | MATURE |
 
+# Verificaciones finales
 
-## 12. Limpieza y preparación de la cuenta demo
-
-Se eliminaron las cuentas de prueba anteriores y sus registros asociados en Neon, conservando las tablas, los tipos de semillas y los artículos de la tienda.
-
-Se creó una única cuenta demo:
-- Usuario: Usuario Demo (ID 4).
-- Correo: greencycle.demo@gmail.com.
-- Saldo inicial: 100 monedas.
-- Árbol Roble Demo (ID 6): ACTIVE, nivel 0.
-- Árbol Cerezo Maduro Demo (ID 7): MATURE, nivel 10.
-
-**Verificaciones realizadas:**
 - Existe una sola cuenta de usuario.
-- La cuenta tiene 100 monedas.
+- La cuenta demo tiene 100 monedas.
 - Los dos árboles pertenecen a la cuenta demo.
-- Se conservan los 3 tipos de semillas.
-- Se conservan los 3 artículos de la tienda.
+- Se conservan los tres tipos de semillas.
+- Se conservan los tres artículos de la tienda.
+- La contraseña no está incluida en el repositorio ni en este documento.
 
-La contraseña de la cuenta demo se generó de forma aleatoria y se guardó fuera del repositorio.
+Estado final: cuenta demo preparada para la presentación. El Cerezo permanece maduro y disponible para demostrar la cosecha; el Roble permanece activo para demostrar su cuidado. No se realizaron nuevas operaciones que modificaran estos datos después de la limpieza.
