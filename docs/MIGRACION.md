@@ -249,3 +249,44 @@ Se ejecutaron nuevamente las pruebas automatizadas:
 - Laravel Pint: 66 archivos aprobados.
 
 **Estado del sexto bloque:** configuración local revisada y validada. Pendiente conectar Neon y desplegar en Render.
+
+## 9. Séptimo bloque: conexión y carga inicial en Neon
+
+Se creó el proyecto PostgreSQL en Neon y se conectó al backend desplegado en Render mediante la variable `DB_URL`.
+
+**Resultado de las migraciones:**
+- Las 13 migraciones finalizaron correctamente en producción.
+- Se crearon las tablas y relaciones de la base de datos.
+- La aplicación respondió correctamente en el endpoint `/up`.
+
+**Carga de datos iniciales:**
+- Se ejecutó `php artisan db:seed --force` desde el proyecto local, conectado directamente a Neon.
+- `SeedTypeSeeder`: ejecutado correctamente (Roble, Cerezo y Pino).
+- `ItemSeeder`: ejecutado correctamente (Fertilizante, Agua especial y Protector solar).
+- Los seeders utilizan `updateOrCreate()` para evitar duplicados.
+
+**Resultado:** backend desplegado y conectado a Neon, migraciones y seeders ejecutados correctamente.
+
+## 10. Corrección de respuesta al plantar árboles y pruebas
+
+Se identificó que la respuesta inmediata al plantar un árbol devolvía valores `null` en los atributos `level`, `health`, `progress` y `status`, aunque la base de datos almacenaba correctamente sus valores predeterminados.
+
+**Corrección:** se actualizó el modelo después de guardarlo mediante `$tree->refresh()->load('seedType')`, para que `TreeResource` recibiera los valores persistidos.
+
+**Verificaciones locales:**
+- `php artisan test`: 38 pruebas aprobadas, 159 aserciones.
+- `vendor/bin/pint --test`: 66 archivos aprobados.
+
+**Pruebas realizadas en Render:**
+- Registro, inicio y cierre de sesión.
+- Consulta de tienda e inventario.
+- Creación y consulta de árboles.
+- Cuidado de árboles y validación del período de enfriamiento.
+- Actualización de árboles.
+- Validación de compras y saldo insuficiente.
+- Restricción de uso de artículos sin inventario.
+- Restricción de cosecha de árboles inmaduros.
+
+Las respuestas observadas fueron coherentes con las reglas del backend.
+
+**Pendiente:** verificar en producción la corrección de la respuesta al plantar un árbol y preparar datos de demostración para compras, uso de artículos y cosecha.

@@ -71,7 +71,8 @@ class TreeController extends Controller
         $tree->save();
 
         // carga la relación
-        $tree->load('seedType');
+        // Actualiza el modelo con los valores guardados en la base de datos y carga la relación.
+        $tree->refresh()->load('seedType');
 
         // retorna un mensaje de que se creó el árbol
         return response()->json([
