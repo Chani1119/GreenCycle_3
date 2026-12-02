@@ -189,3 +189,29 @@ Resultado:
 - Se eliminaron las variables temporales de entorno utilizadas para la prueba.
 
 **Estado del cuarto bloque:** completado y validado con SQLite.
+
+## 7. Quinto bloque: pruebas automatizadas
+
+Se migraron las pruebas de funcionalidades:
+- ItemUseTest.
+- ShopTest.
+- TreeCareTest.
+- TreeDecayTest.
+- TreeHarvestTest.
+
+Se conservaron las pruebas del template:
+- ExampleTest.
+- HomePageTest.
+
+Durante la primera ejecución se detectó que el controlador base del template no incluía el trait AuthorizesRequests. Se incorporó para recuperar el funcionamiento de las autorizaciones utilizadas por TreeController.
+
+### Validación
+
+Se ejecutó `php artisan test`.
+
+Resultado:
+- 38 pruebas aprobadas.
+- 159 aserciones.
+- 0 pruebas fallidas.
+
+**Estado del quinto bloque:** completado y validado.
