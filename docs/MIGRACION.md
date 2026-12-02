@@ -7,7 +7,7 @@
 - **Nuevo repositorio:** GreenCycle_3
 - **Fecha de migración:** 2 de diciembre de 2026
 - **Framework:** Laravel 13
-- **Autenticación:** Laravel Sanctum 4.3.3
+- **Autenticación:** Laravel Sanctum 4.5.0
 - **Repositorio:** https://github.com/Chani1119/GreenCycle_3
 
 # 1. Preparación del nuevo repositorio
@@ -27,11 +27,14 @@ Se instaló Laravel Sanctum y se preparó la configuración local de Laravel.
 
 También se conservaron las configuraciones de Docker, FrankenPHP, Caddy y Render para facilitar el despliegue.
 
-**Validaciones:**
+#Validaciones:
 - Se generó correctamente la clave de aplicación local.
 - Se ejecutaron las pruebas iniciales del template: 2 aprobadas y 3 aserciones.
-- `composer validate --strict` finalizó correctamente, con una advertencia sobre la versión exacta de Sanctum.
-- `composer audit` identificó 25 avisos de seguridad en 8 paquetes. Se revisaron, pero no se actualizaron las dependencias como parte de esta migración.
+- Inicialmente, `composer validate --strict` detectó una advertencia por utilizar una versión exacta de Sanctum.
+- Se corrigió la restricción de versión de `laravel/sanctum` en `composer.json`, pasando de `4.3.3` a `^4.3.3`.
+- Se actualizó `composer.lock` y Sanctum quedó instalado en la versión `4.5.0`.
+- Después de la corrección, `composer validate --strict` finalizó correctamente.
+- La auditoría inicial `composer audit` identificó 25 avisos de seguridad en 8 paquetes. Este resultado corresponde a la revisión inicial y no representa una nueva auditoría de todas las dependencias después de la actualización.
 
 # 2. Migración de modelos y relaciones
 
@@ -191,6 +194,31 @@ Se conservaron las pruebas del template:
 | `vendor/bin/pint --test` | 66 archivos aprobados |
 
 **Resultado:** las pruebas automatizadas y la revisión de formato finalizaron correctamente.
+
+# Integración continua con GitHub Actions
+
+Se corrigió el workflow de integración continua debido a que `composer validate --strict` fallaba por la restricción exacta de versión de Laravel Sanctum.
+
+Los cambios se realizaron en la rama `fix/composer-validation` y se incorporaron a `main` mediante el Pull Request #1.
+
+**Commit:** `30dab1d` - arreglar compatibilidades.
+
+# Validación en GitHub Actions
+
+El workflow se ejecutó correctamente después de integrar la corrección.
+
+| Trabajo | Resultado |
+|---|---|
+| Laravel quality checks | Aprobado |
+| Validación de Composer | Aprobada |
+| Instalación de dependencias PHP | Aprobada |
+| Instalación de dependencias frontend | Aprobada |
+| Formato PHP con Pint | Aprobado |
+| Construcción de recursos frontend | Aprobada |
+| Pruebas automatizadas | Aprobadas |
+| Docker image build | Aprobado |
+
+**Resultado:** ambos trabajos de integración continua finalizaron correctamente. La configuración de Composer, las pruebas automatizadas y la construcción de la imagen Docker fueron verificadas por GitHub Actions.
 
 # 7. Despliegue y conexión con Neon
 
