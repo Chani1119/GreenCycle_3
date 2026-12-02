@@ -290,3 +290,27 @@ Se identificó que la respuesta inmediata al plantar un árbol devolvía valores
 Las respuestas observadas fueron coherentes con las reglas del backend.
 
 **Pendiente:** verificar en producción la corrección de la respuesta al plantar un árbol y preparar datos de demostración para compras, uso de artículos y cosecha.
+
+## 11. Verificación del programador de tareas
+
+Se verificó el registro de las tareas programadas mediante `php artisan schedule:list`.
+
+**Resultado:**
+- El comando `trees:decay` aparece registrado correctamente.
+- Su frecuencia está configurada para ejecutarse cada minuto.
+- La configuración se encuentra en `bootstrap/app.php`, mediante `everyMinute()`.
+
+Durante la comprobación local fue necesario establecer temporalmente
+`CACHE_STORE=file`, debido a que la configuración local utiliza el
+almacenamiento de caché en base de datos y no hay un servidor PostgreSQL
+local disponible.
+
+**Estado en Render:**
+- La tarea está registrada en Laravel.
+- Todavía no se ha configurado un proceso externo que invoque el programador
+  automáticamente en producción.
+- La ejecución automática queda pendiente de definir, considerando las
+  limitaciones del servicio gratuito de Render.
+
+No se ejecutó manualmente `trees:decay` en producción para evitar modificar
+la salud de los árboles existentes en Neon.
