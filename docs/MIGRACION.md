@@ -314,3 +314,35 @@ local disponible.
 
 No se ejecutó manualmente `trees:decay` en producción para evitar modificar
 la salud de los árboles existentes en Neon.
+
+## 12. Cuenta de demostración y pruebas funcionales
+
+Se creó directamente en Neon una cuenta independiente para facilitar la
+demostración del backend al profesor.
+
+**Cuenta de demostración:**
+- Nombre: Usuario Demo.
+- Correo: greencycle.demo@gmail.com.
+- ID de usuario: 3.
+- Saldo inicial: 100 monedas.
+- Inventario inicial: vacío.
+- Contraseña: configurada por la responsable del proyecto y no incluida
+  en este documento.
+
+**Árboles creados:**
+- ID 4 – Roble Demo: nivel 0, salud 100, progreso 0 y estado ACTIVE.
+- ID 5 – Cerezo Maduro Demo: nivel 10, salud 100, progreso 0 y estado MATURE.
+
+**Pruebas realizadas en producción:**
+- Inicio de sesión: correcto.
+- Consulta de árboles: devuelve los dos árboles de la cuenta.
+- Consulta de inventario: devuelve una colección vacía.
+- Cuidado del Roble Demo: correcto; el progreso aumentó de 0 a 1.
+- Cosecha del Cerezo Maduro Demo: correcta; entregó 70 monedas.
+- Saldo después de la cosecha: 170 monedas.
+- Estado del Cerezo después de la cosecha: HARVESTED.
+
+**Resultado:** la cuenta de demostración quedó creada y se verificaron
+correctamente las operaciones de autenticación, consulta, cuidado y cosecha
+en producción. Los árboles de prueba de otros usuarios no fueron modificados.
+
